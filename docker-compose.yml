@@ -1,0 +1,58 @@
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: minio_container
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./minio_data:/data
+    command:
+      server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 2
+      start_period: 30s
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./app/backend/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      minio:
+        condition: service_healthy
+        
+    volumes:
+      - ./lectures:/lectures:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 2
+      start_period: 30s
+  frontend:
+    build:
+      context: ./app/frontend
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+     - "9080:9080"
+
+
+    
+
+
+
+
+    
+
+
