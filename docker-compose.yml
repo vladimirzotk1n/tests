@@ -46,13 +46,3 @@ services:
         condition: service_healthy
     ports:
      - "9080:9080"
-
-
-    
-
-
-
-
-    
-
-
